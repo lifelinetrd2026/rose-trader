@@ -68,7 +68,7 @@ export default function RoseTraderLoginPage() {
     setStatusMsg(null);
     const cleanId = tradingId.trim();
     if (!cleanId) {
-      setStatusMsg({ type: 'error', text: 'à¦…à¦¨à§à¦—à§à¦°à¦¹ à¦•à¦°à§‡ à¦†à¦ªà¦¨à¦¾à¦° Trading ID à¦²à¦¿à¦–à§à¦¨à¥¤' });
+      setStatusMsg({ type: 'error', text: 'à¦…à¦¨à§à¦—à§à¦°à¦¹ à¦•à¦°à§‡ আপনার Trading ID à¦²à¦¿à¦–à§à¦¨à¥¤' });
       return;
     }
 
@@ -116,7 +116,7 @@ export default function RoseTraderLoginPage() {
       if (data.account_status === 'pending') {
         setStatusMsg({
           type: 'info',
-          text: 'à¦†à¦ªà¦¨à¦¾à¦° Trading ID à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ Pending à¦…à¦¬à¦¸à§à¦¥à¦¾à¦¯à¦¼ à¦†à¦›à§‡à¥¤ Admin à¦…à¦¨à§à¦®à§‹à¦¦à¦¨ à¦•à¦°à¦²à§‡ Dashboard à¦†à¦¨à¦²à¦• à¦¹à¦¬à§‡à¥¤',
+          text: 'আপনার Trading ID à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ Pending à¦…à¦¬à¦¸à§à¦¥à¦¾à¦¯à¦¼ à¦†à¦›à§‡à¥¤ Admin à¦…à¦¨à§à¦®à§‹à¦¦à¦¨ à¦•à¦°à¦²à§‡ Dashboard à¦†à¦¨à¦²à¦• à¦¹à¦¬à§‡à¥¤',
         });
         setLoading(false);
         return;
@@ -148,7 +148,7 @@ export default function RoseTraderLoginPage() {
     setStatusMsg(null);
     const cleanId = tradingId.trim();
     if (!cleanId) {
-      setStatusMsg({ type: 'error', text: 'à¦…à¦¨à§à¦—à§à¦°à¦¹ à¦•à¦°à§‡ à¦†à¦ªà¦¨à¦¾à¦° Trading ID à¦²à¦¿à¦–à§à¦¨à¥¤' });
+      setStatusMsg({ type: 'error', text: 'à¦…à¦¨à§à¦—à§à¦°à¦¹ à¦•à¦°à§‡ আপনার Trading ID à¦²à¦¿à¦–à§à¦¨à¥¤' });
       return;
     }
 
@@ -364,7 +364,7 @@ export default function RoseTraderLoginPage() {
             <form onSubmit={handleTraderLogin} className="space-y-4">
               <div>
                 <label className="block text-xs text-slate-300 mb-1.5">
-                  à¦†à¦ªà¦¨à¦¾à¦° Trading ID
+                  আপনার Trading ID
                 </label>
                 <input
                   type="text"
@@ -399,7 +399,7 @@ export default function RoseTraderLoginPage() {
                   required
                   value={tradingId}
                   onChange={(e) => setTradingId(e.target.value)}
-                  placeholder="à¦†à¦ªà¦¨à¦¾à¦° Trading ID à¦²à¦¿à¦–à§à¦¨"
+                  placeholder="আপনার Trading ID à¦²à¦¿à¦–à§à¦¨"
                   className="w-full rounded-xl bg-[#040b22] border border-blue-700/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-400"
                 />
               </div>
