@@ -42,6 +42,7 @@ type TraderProfile = {
   avatar_url: string | null;
   points: number;
   account_status: string;
+  active_session_token?: string | null;
 };
 
 type QutexMarket = {
@@ -214,12 +215,67 @@ function SidebarDashboardContent() {
     text: string;
   } | null>(null);
 
+  const forceLogoutSingleDevice = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('rose_trader_tid');
+      localStorage.removeItem('rose_trader_session_token');
+    }
+    router.push('/login?reason=session_replaced');
+    router.refresh();
+  }, [router]);
+
   useEffect(() => {
     const timer = setInterval(() => {
       setNowTick(new Date());
     }, 1000);
     return () => clearInterval(timer);
   }, []);
+
+  // সিঙ্গেল ডিভাইস সেশন যাচাই ফাংশন
+  const checkSingleDeviceSession = useCallback(
+    async (targetTid: string) => {
+      if (typeof window === 'undefined') return true;
+      const localToken = localStorage.getItem('rose_trader_session_token');
+      if (!localToken) return true;
+
+      try {
+        const supabase = createClient();
+        const { data } = await supabase
+          .from('profiles')
+          .select('active_session_token, account_status')
+          .ilike('trading_id', targetTid)
+          .maybeSingle();
+
+        if (!data || data.account_status !== 'approved') {
+          forceLogoutSingleDevice();
+          return false;
+        }
+
+        if (data.active_session_token && data.active_session_token !== localToken) {
+          forceLogoutSingleDevice();
+          return false;
+        }
+        return true;
+      } catch {
+        return true;
+      }
+    },
+    [forceLogoutSingleDevice]
+  );
+
+  // প্রতি ১০ সেকেন্ডে অন্য ডিভাইসে লগইন হয়েছে কি না চেক করা
+  useEffect(() => {
+    const activeTid =
+      tidFromUrl.trim() ||
+      (typeof window !== 'undefined' ? localStorage.getItem('rose_trader_tid') || '' : '');
+    if (!activeTid || loading) return;
+
+    const sessionInterval = setInterval(() => {
+      checkSingleDeviceSession(activeTid);
+    }, 10000);
+
+    return () => clearInterval(sessionInterval);
+  }, [tidFromUrl, loading, checkSingleDeviceSession]);
 
   const loadDashboardData = useCallback(async () => {
     const activeTid =
@@ -241,15 +297,27 @@ function SidebarDashboardContent() {
 
       const { data: prof, error: profErr } = await supabase
         .from('profiles')
-        .select('id, trading_id, full_name, phone, email, avatar_url, points, account_status')
+        .select(
+          'id, trading_id, full_name, phone, email, avatar_url, points, account_status, active_session_token'
+        )
         .ilike('trading_id', activeTid)
         .maybeSingle();
 
       if (profErr || !prof || prof.account_status !== 'approved') {
         if (typeof window !== 'undefined') {
           localStorage.removeItem('rose_trader_tid');
+          localStorage.removeItem('rose_trader_session_token');
         }
         router.push('/login');
+        return;
+      }
+
+      const localToken =
+        typeof window !== 'undefined'
+          ? localStorage.getItem('rose_trader_session_token')
+          : null;
+      if (localToken && prof.active_session_token && prof.active_session_token !== localToken) {
+        forceLogoutSingleDevice();
         return;
       }
 
@@ -325,7 +393,7 @@ function SidebarDashboardContent() {
     } finally {
       setLoading(false);
     }
-  }, [tidFromUrl, router, selectedCampaignId]);
+  }, [tidFromUrl, router, selectedCampaignId, forceLogoutSingleDevice]);
 
   useEffect(() => {
     loadDashboardData();
@@ -481,6 +549,7 @@ function SidebarDashboardContent() {
   function handleLogout() {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('rose_trader_tid');
+      localStorage.removeItem('rose_trader_session_token');
     }
     router.push('/login');
   }
@@ -922,10 +991,9 @@ function SidebarDashboardContent() {
                 </div>
               )}
 
-              {/* ================= ২. QUTEX SIGNAL (অ্যানিমেটেড ব্যাকগ্রাউন্ড + সতর্কতা ব্যানার) ================= */}
+              {/* ================= ২. QUTEX SIGNAL ================= */}
               {activeMenu === 'signals' && (
                 <div className="relative rounded-3xl overflow-hidden space-y-6 p-1 sm:p-2">
-                  {/* অ্যানিমেটেড ক্যান্ডেলস্টিক ও গ্রিড ব্যাকগ্রাউন্ড */}
                   <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl bg-[#030b24]">
                     <div
                       className="absolute inset-0 opacity-20"
@@ -947,7 +1015,6 @@ function SidebarDashboardContent() {
                     <div className="absolute inset-0 bg-gradient-to-t from-[#03091e] via-[#03091e]/55 to-transparent" />
                   </div>
 
-                  {/* মার্কেট সার্চ ও গ্রিড */}
                   <div className="rounded-3xl bg-[#061336]/90 backdrop-blur-md border border-blue-800/60 p-5 space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div>
@@ -1008,7 +1075,6 @@ function SidebarDashboardContent() {
                     </div>
                   </div>
 
-                  {/* কন্ট্রোল কার্ড + Signal Card */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     <div className="lg:col-span-6 rounded-3xl bg-[#061336]/90 backdrop-blur-md border border-amber-400/35 p-6 flex flex-col justify-between space-y-5 shadow-xl">
                       <div className="space-y-4">
@@ -1206,7 +1272,6 @@ function SidebarDashboardContent() {
                     </div>
                   </div>
 
-                  {/* অ্যাডমিন-নিয়ন্ত্রিত ৭৭% ও ঝুঁকি সতর্কতা ব্যানার (নিচে স্পষ্টভাবে ভাসবে) */}
                   {signalSettings.is_enabled && (
                     <div className="rounded-2xl bg-rose-950/80 border border-rose-500/60 p-4 sm:p-5 flex items-start gap-3.5 shadow-lg">
                       <div className="w-10 h-10 rounded-xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-300 shrink-0">

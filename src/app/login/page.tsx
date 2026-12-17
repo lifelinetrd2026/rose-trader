@@ -16,6 +16,13 @@ import { createClient } from '@/lib/supabase/client';
 // লগইন পেজের ৩টি মোড: ট্রেডার লগইন, একসেস রিকোয়েস্ট এবং অ্যাডমিন লগইন
 type Mode = 'trader_login' | 'trader_request' | 'admin_login';
 
+function generateSessionToken(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `rt_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+}
+
 export default function RoseTraderLoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>('trader_login');
@@ -62,7 +69,7 @@ export default function RoseTraderLoginPage() {
     }
   }, [mode]);
 
-  // ১. Trading ID দিয়ে ট্রেডার লগইন যাচাই ও ড্যাশবোর্ডে পাঠানো
+  // ১. Trading ID দিয়ে ট্রেডার লগইন যাচাই ও সিঙ্গেল ডিভাইস সেশন টোকেন সেভ
   async function handleTraderLogin(e: React.FormEvent) {
     e.preventDefault();
     setStatusMsg(null);
@@ -100,15 +107,23 @@ export default function RoseTraderLoginPage() {
       }
 
       if (data.account_status === 'approved') {
+        const newSessionToken = generateSessionToken();
+        const resolvedTid = data.trading_id ?? cleanId;
+
         if (typeof window !== 'undefined') {
-          localStorage.setItem('rose_trader_tid', data.trading_id ?? cleanId);
+          localStorage.setItem('rose_trader_tid', resolvedTid);
+          localStorage.setItem('rose_trader_session_token', newSessionToken);
         }
+
         await supabase
           .from('profiles')
-          .update({ last_login_at: new Date().toISOString() })
+          .update({
+            last_login_at: new Date().toISOString(),
+            active_session_token: newSessionToken,
+          })
           .eq('id', data.id);
 
-        router.push(`/dashboard?tid=${encodeURIComponent(data.trading_id ?? cleanId)}`);
+        router.push(`/dashboard?tid=${encodeURIComponent(resolvedTid)}`);
         router.refresh();
         return;
       }
