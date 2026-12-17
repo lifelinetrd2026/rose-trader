@@ -1,4 +1,4 @@
-﻿import type { Metadata, Viewport } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import PwaInstallBanner from '@/components/PwaInstallBanner';
@@ -17,7 +17,11 @@ export const metadata: Metadata = {
   title: 'Rose Trader',
   description: 'Rose Trader Qutex Signal & Referral Workspace',
   manifest: '/manifest.json',
-  icons: { icon: '/logo.png', apple: '/logo.png' },
+  icons: {
+    icon: '/logo.png',
+    shortcut: '/logo.png',
+    apple: '/logo.png',
+  },
 };
 
 export const viewport: Viewport = {
