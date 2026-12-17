@@ -529,7 +529,12 @@ export default function RoseTraderAdminPanel() {
             <div className="flex flex-wrap items-center gap-2.5">
             {maintenanceMode && (<span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-300 px-3 py-1.5 text-xs font-bold animate-pulse">⚠ সিস্টেম আপডেট চলমান</span>)}
             <button type="button" disabled={togglingMaintenance} onClick={handleToggleMaintenance} className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${maintenanceMode ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-[#061336] text-amber-300 border-amber-400/40 hover:bg-[#0a1d4f]'}`}>{togglingMaintenance ? 'পরিবর্তন হচ্ছে...' : maintenanceMode ? 'আপডেট সুইচ: ON' : 'আপডেট সুইচ: OFF'}</button>
-<button
+<div className="flex flex-wrap items-center gap-2">
+              <button type="button" onClick={() => setAdminSidebarOpen((v) => !v)} className="rounded-xl bg-[#071845] hover:bg-[#0c2361] border border-blue-700/60 px-3 py-2 text-xs font-bold text-amber-300">☰ সাইড মেনু</button>
+              {maintenanceMode && (<span className="rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-300 px-3 py-1.5 text-xs font-bold animate-pulse">⚠ সিস্টেম আপডেট চলমান</span>)}
+              <button type="button" disabled={togglingMaintenance} onClick={handleToggleMaintenance} className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${maintenanceMode ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-[#061336] text-amber-300 border-amber-400/40 hover:bg-[#0a1d4f]'}`}>{togglingMaintenance ? 'পরিবর্তন হচ্ছে...' : maintenanceMode ? 'আপডেট সুইচ: ON' : 'আপডেট সুইচ: OFF'}</button>
+            </div>
+            <button
               type="button"
               onClick={handleLogout}
               className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 px-3.5 py-2.5 text-xs font-semibold text-rose-300 transition"
@@ -656,6 +661,9 @@ export default function RoseTraderAdminPanel() {
           </div>
         )}
 
+        
+        {/* ADMIN SIDEBAR DRAWER */}
+        {adminSidebarOpen && (<div className="mb-5 rounded-2xl bg-[#061336] border border-amber-400/40 p-4"><div className="flex items-center justify-between mb-3"><span className="text-xs font-bold text-amber-300">অ্যাডমিন সাইডবার মেনু</span><button type="button" onClick={() => setAdminSidebarOpen(false)} className="text-xs text-slate-400 hover:text-white">বন্ধ করুন ✕</button></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setActiveTab('traders'); setAdminSidebarOpen(false); }} className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-amber-400">Traders</button><button type="button" onClick={() => { setActiveTab('friend_requests'); setAdminSidebarOpen(false); }} className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-emerald-400">Friend Joins</button><button type="button" onClick={() => { setActiveTab('affiliate'); setAdminSidebarOpen(false); }} className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-rose-400">Affiliate Links</button><button type="button" onClick={() => { setActiveTab('campaigns'); setAdminSidebarOpen(false); }} className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-blue-400">Campaigns & Pts</button><button type="button" onClick={() => { setActiveTab('notices'); setAdminSidebarOpen(false); }} className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-purple-400">Notices</button><button type="button" onClick={() => router.push('/dashboard')} className="rounded-xl bg-amber-400 text-slate-950 px-3.5 py-2 text-xs font-bold hover:bg-amber-300">📈 Qutex Signal</button></div></div>)}
         {/* ================= TAB 1: TRADERS ================= */}
         {activeTab === 'traders' && (
           <div>
