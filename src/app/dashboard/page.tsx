@@ -716,16 +716,112 @@ function SidebarDashboardContent() {
           )}
 
           {maintenanceMode ? (
-            <div className="rounded-3xl bg-[#061336] border border-amber-400/50 p-8 sm:p-10 text-center space-y-3 shadow-2xl">
-              <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-400/40 px-4 py-1.5 text-xs font-bold text-amber-300">
-                ⚠ সিস্টেম এর আপডেট চলছে
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#06143d] via-[#091f59] to-[#040c24] border border-amber-400/45 p-7 sm:p-12 text-center shadow-[0_0_50px_rgba(251,191,36,0.12)]">
+              {/* গ্লোয়িং ব্যাকগ্রাউন্ড লাইট */}
+              <div className="pointer-events-none absolute -top-24 -left-24 w-64 h-64 rounded-full bg-amber-400/15 blur-3xl animate-pulse" />
+              <div
+                className="pointer-events-none absolute -bottom-24 -right-24 w-64 h-64 rounded-full bg-emerald-400/15 blur-3xl animate-pulse"
+                style={{ animationDelay: '1s' }}
+              />
+
+              {/* চারপাশে ফ্লোটিং স্টিকার */}
+              <span
+                className="pointer-events-none hidden sm:block absolute top-8 left-10 text-2xl opacity-75 animate-bounce"
+                style={{ animationDuration: '3.2s' }}
+              >
+                🚀
+              </span>
+              <span
+                className="pointer-events-none hidden sm:block absolute top-10 right-12 text-2xl opacity-75 animate-pulse"
+                style={{ animationDuration: '2.4s' }}
+              >
+                ✨
+              </span>
+              <span
+                className="pointer-events-none hidden sm:block absolute bottom-10 left-12 text-2xl opacity-70 animate-pulse"
+                style={{ animationDuration: '2.8s' }}
+              >
+                🛠️
+              </span>
+              <span
+                className="pointer-events-none hidden sm:block absolute bottom-8 right-10 text-2xl opacity-75 animate-bounce"
+                style={{ animationDuration: '3.6s' }}
+              >
+                ⚡
+              </span>
+
+              <div className="relative z-10 max-w-xl mx-auto space-y-5">
+                {/* উপরের লাইভ ব্যাজ */}
+                <div className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-400/50 px-4 py-1.5 text-xs font-bold text-amber-300 shadow-md">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                  <span>🛠️ সিস্টেম আপগ্রেড ইন প্রোগ্রেস</span>
+                </div>
+
+                {/* সেন্টার অ্যানিমেটেড স্টিকার বক্স */}
+                <div className="mx-auto w-24 h-24 rounded-3xl bg-gradient-to-br from-amber-400/20 via-[#040c24] to-emerald-400/20 border-2 border-amber-400/50 flex items-center justify-center shadow-xl relative">
+                  <span className="text-4xl animate-spin" style={{ animationDuration: '8s' }}>
+                    ⚙️
+                  </span>
+                  <span className="absolute -top-2 -right-2 text-xl animate-bounce">
+                    🚀
+                  </span>
+                  <span className="absolute -bottom-2 -left-2 text-lg">
+                    💎
+                  </span>
+                </div>
+
+                {/* শিরোনাম ও মেসেজ */}
+                <div className="space-y-2">
+                  <h2 className="text-xl sm:text-3xl font-extrabold bg-gradient-to-r from-amber-200 via-yellow-300 to-emerald-300 bg-clip-text text-transparent">
+                    ✨ সিস্টেম এর আপডেট চলছে ✨
+                  </h2>
+                  <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed max-w-md mx-auto">
+                    {maintenanceMessage}
+                  </p>
+                </div>
+
+                {/* ৩টি স্টিকার ফিচার চিপ */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-[11px] font-semibold">
+                  <div className="rounded-2xl bg-[#040c24]/80 border border-blue-800/60 px-3 py-2.5 text-blue-200 flex items-center justify-center gap-1.5">
+                    <span>⚙️</span>
+                    <span>সার্ভার অপ্টিমাইজেশন</span>
+                  </div>
+                  <div className="rounded-2xl bg-[#040c24]/80 border border-emerald-500/40 px-3 py-2.5 text-emerald-300 flex items-center justify-center gap-1.5">
+                    <span>🛡️</span>
+                    <span>সিকিউরিটি আপগ্রেড</span>
+                  </div>
+                  <div className="rounded-2xl bg-[#040c24]/80 border border-amber-400/40 px-3 py-2.5 text-amber-300 flex items-center justify-center gap-1.5">
+                    <span>📈</span>
+                    <span>Qutex সিগন্যাল বুস্ট</span>
+                  </div>
+                </div>
+
+                {/* অ্যানিমেটেড প্রগ্রেস বার */}
+                <div className="space-y-2 pt-2">
+                  <div className="w-full h-2.5 rounded-full bg-[#03091e] border border-blue-900/70 overflow-hidden">
+                    <div className="h-full w-2/3 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-emerald-400 animate-pulse" />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-300 px-1">
+                    <span className="inline-flex items-center gap-1">
+                      <span>⏳</span>
+                      <span>অনুগ্রহ করে কিছুক্ষণ অপেক্ষা করুন...</span>
+                    </span>
+                    <span className="font-bold text-amber-300">Rose Trader Pro 🔥</span>
+                  </div>
+                </div>
+
+                {/* রিফ্রেশ বাটন */}
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={loadDashboardData}
+                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-105 text-slate-950 font-bold px-5 py-2.5 text-xs shadow-lg transition"
+                  >
+                    <span>🔄</span>
+                    <span>আবার চেক করুন</span>
+                  </button>
+                </div>
               </div>
-              <h2 className="text-lg sm:text-xl font-extrabold text-white">
-                সিস্টেম এর আপডেট চলছে
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
-                {maintenanceMessage}
-              </p>
             </div>
           ) : (
             <>
