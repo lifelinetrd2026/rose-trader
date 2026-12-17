@@ -972,9 +972,7 @@ function SidebarDashboardContent() {
                             {activeSignalCard.marketName}
                           </h3>
                         </div>
-                        <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#040c24] text-slate-300">
-                          Slot #{activeSignalCard.slotId}
-                        </span>
+                        <div className="flex items-center gap-1.5"><span className="text-xs font-mono px-2 py-1 rounded-lg bg-amber-400/15 border border-amber-400/30 text-amber-300 font-bold">⏱ {countdownText}</span><span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-[#040c24] text-slate-300">Slot #{activeSignalCard.slotId}</span></div>
                       </div>
 
                       {activeSignalCard.direction === 'UP' ? (
@@ -1008,7 +1006,7 @@ function SidebarDashboardContent() {
                           <p className="text-[10px] text-slate-400">ENTRY TIME</p>
                           <p className="text-sm font-mono font-bold text-emerald-300 mt-0.5">
                             {activeSignalCard.entryTime}
-                          </p>
+                          </p><p className="text-[10px] font-mono text-amber-300 mt-0.5">⏱ {countdownText}</p>
                         </div>
                         <div className="rounded-xl bg-[#040c24] border border-blue-900/70 p-3">
                           <p className="text-[10px] text-slate-400">DURATION</p>
