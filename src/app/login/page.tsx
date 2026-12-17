@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -13,18 +13,18 @@ import {
 } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
-// লগইন পেজের ৩টি মোড: ট্রেডার লগইন, এক্সেস রিকোয়েস্ট এবং অ্যাডমিন লগইন
+// à¦²à¦—à¦‡à¦¨ à¦ªà§‡à¦œà§‡à¦° à§©à¦Ÿà¦¿ à¦®à§‹à¦¡: à¦Ÿà§à¦°à§‡à¦¡à¦¾à¦° à¦²à¦—à¦‡à¦¨, à¦à¦•à§à¦¸à§‡à¦¸ à¦°à¦¿à¦•à§‹à¦¯à¦¼à§‡à¦¸à§à¦Ÿ à¦à¦¬à¦‚ à¦…à§à¦¯à¦¾à¦¡à¦®à¦¿à¦¨ à¦²à¦—à¦‡à¦¨
 type Mode = 'trader_login' | 'trader_request' | 'admin_login';
 
 export default function RoseTraderLoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>('trader_login');
 
-  // চোখের পলক এবং পাসওয়ার্ড ফিল্ডে গেলে চোখ ঢাকার অ্যানিমেশন স্টেট
+  // à¦šà§‹à¦–à§‡à¦° à¦ªà¦²à¦• à¦à¦¬à¦‚ à¦ªà¦¾à¦¸à¦“à¦¯à¦¼à¦¾à¦°à§à¦¡ à¦«à¦¿à¦²à§à¦¡à§‡ à¦—à§‡à¦²à§‡ à¦šà§‹à¦– à¦¢à¦¾à¦•à¦¾à¦° à¦…à§à¦¯à¦¾à¦¨à¦¿à¦®à§‡à¦¶à¦¨ à¦¸à§à¦Ÿà§‡à¦Ÿ
   const [isBlinking, setIsBlinking] = useState(false);
   const [isCoveringEyes, setIsCoveringEyes] = useState(false);
 
-  // ফর্মের ইনপুট ফিল্ডগুলোর স্টেট
+  // à¦«à¦°à§à¦®à§‡à¦° à¦‡à¦¨à¦ªà§à¦Ÿ à¦«à¦¿à¦²à§à¦¡à¦—à§à¦²à§‹à¦° à¦¸à§à¦Ÿà§‡à¦Ÿ
   const [tradingId, setTradingId] = useState('');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -32,14 +32,14 @@ export default function RoseTraderLoginPage() {
   const [adminPassword, setAdminPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // লোডিং এবং স্ট্যাটাস মেসেজ স্টেট
+  // à¦²à§‹à¦¡à¦¿à¦‚ à¦à¦¬à¦‚ à¦¸à§à¦Ÿà§à¦¯à¦¾à¦Ÿà¦¾à¦¸ à¦®à§‡à¦¸à§‡à¦œ à¦¸à§à¦Ÿà§‡à¦Ÿ
   const [loading, setLoading] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{
     type: 'success' | 'error' | 'info';
     text: string;
   } | null>(null);
 
-  // নির্দিষ্ট সময় পর পর স্বাভাবিক চোখের পলক ফেলার টাইমার
+  // à¦¨à¦¿à¦°à§à¦¦à¦¿à¦·à§à¦Ÿ à¦¸à¦®à¦¯à¦¼ à¦ªà¦° à¦ªà¦° à¦¸à§à¦¬à¦¾à¦­à¦¾à¦¬à¦¿à¦• à¦šà§‹à¦–à§‡à¦° à¦ªà¦²à¦• à¦«à§‡à¦²à¦¾à¦° à¦Ÿà¦¾à¦‡à¦®à¦¾à¦°
   useEffect(() => {
     let blinkTimer: ReturnType<typeof setTimeout>;
     const interval = setInterval(() => {
@@ -55,20 +55,20 @@ export default function RoseTraderLoginPage() {
     };
   }, []);
 
-  // অন্য ট্যাবে গেলে চোখ ঢাকার অবস্থা রিসেট করা
+  // à¦…à¦¨à§à¦¯ à¦Ÿà§à¦¯à¦¾à¦¬à§‡ à¦—à§‡à¦²à§‡ à¦šà§‹à¦– à¦¢à¦¾à¦•à¦¾à¦° à¦…à¦¬à¦¸à§à¦¥à¦¾ à¦°à¦¿à¦¸à§‡à¦Ÿ à¦•à¦°à¦¾
   useEffect(() => {
     if (mode !== 'admin_login') {
       setIsCoveringEyes(false);
     }
   }, [mode]);
 
-  // ১. Trading ID দিয়ে ট্রেডার লগইন যাচাই ও ড্যাশবোর্ডে পাঠানো
+  // à§§. Trading ID à¦¦à¦¿à¦¯à¦¼à§‡ à¦Ÿà§à¦°à§‡à¦¡à¦¾à¦° à¦²à¦—à¦‡à¦¨ à¦¯à¦¾à¦šà¦¾à¦‡ à¦“ à¦¡à§à¦¯à¦¾à¦¶à¦¬à§‹à¦°à§à¦¡à§‡ à¦ªà¦¾à¦ à¦¾à¦¨à§‹
   async function handleTraderLogin(e: React.FormEvent) {
     e.preventDefault();
     setStatusMsg(null);
     const cleanId = tradingId.trim();
     if (!cleanId) {
-      setStatusMsg({ type: 'error', text: 'অনুগ্রহ করে আপনার Trading ID লিখুন।' });
+      setStatusMsg({ type: 'error', text: 'à¦…à¦¨à§à¦—à§à¦°à¦¹ à¦•à¦°à§‡ à¦†à¦ªà¦¨à¦¾à¦° Trading ID à¦²à¦¿à¦–à§à¦¨à¥¤' });
       return;
     }
 
@@ -84,7 +84,7 @@ export default function RoseTraderLoginPage() {
       if (error) {
         setStatusMsg({
           type: 'error',
-          text: 'সার্ভার থেকে তথ্য যাচাই করা যায়নি। আবার চেষ্টা করুন।',
+          text: 'à¦¸à¦¾à¦°à§à¦­à¦¾à¦° à¦¥à§‡à¦•à§‡ à¦¤à¦¥à§à¦¯ à¦¯à¦¾à¦šà¦¾à¦‡ à¦•à¦°à¦¾ à¦¯à¦¾à¦¯à¦¼à¦¨à¦¿à¥¤ à¦†à¦¬à¦¾à¦° à¦šà§‡à¦·à§à¦Ÿà¦¾ à¦•à¦°à§à¦¨à¥¤',
         });
         setLoading(false);
         return;
@@ -93,7 +93,7 @@ export default function RoseTraderLoginPage() {
       if (!data) {
         setStatusMsg({
           type: 'info',
-          text: 'এই Trading ID পাওয়া যায়নি। প্রথমবার এসে থাকলে "Request" ট্যাব থেকে আবেদন পাঠান।',
+          text: 'à¦à¦‡ Trading ID à¦ªà¦¾à¦“à¦¯à¦¼à¦¾ à¦¯à¦¾à¦¯à¦¼à¦¨à¦¿à¥¤ à¦ªà§à¦°à¦¥à¦®à¦¬à¦¾à¦° à¦à¦¸à§‡ à¦¥à¦¾à¦•à¦²à§‡ "Request" à¦Ÿà§à¦¯à¦¾à¦¬ à¦¥à§‡à¦•à§‡ à¦†à¦¬à§‡à¦¦à¦¨ à¦ªà¦¾à¦ à¦¾à¦¨à¥¤',
         });
         setLoading(false);
         return;
@@ -116,7 +116,7 @@ export default function RoseTraderLoginPage() {
       if (data.account_status === 'pending') {
         setStatusMsg({
           type: 'info',
-          text: 'আপনার Trading ID বর্তমানে Pending অবস্থায় আছে। Admin অনুমোদন করলে Dashboard আনলক হবে।',
+          text: 'à¦†à¦ªà¦¨à¦¾à¦° Trading ID à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨à§‡ Pending à¦…à¦¬à¦¸à§à¦¥à¦¾à¦¯à¦¼ à¦†à¦›à§‡à¥¤ Admin à¦…à¦¨à§à¦®à§‹à¦¦à¦¨ à¦•à¦°à¦²à§‡ Dashboard à¦†à¦¨à¦²à¦• à¦¹à¦¬à§‡à¥¤',
         });
         setLoading(false);
         return;
@@ -125,7 +125,7 @@ export default function RoseTraderLoginPage() {
       if (data.account_status === 'suspended') {
         setStatusMsg({
           type: 'error',
-          text: 'আপনার অ্যাকাউন্টটি সাময়িকভাবে Stop / Hold অবস্থায় রাখা হয়েছে। অনুগ্রহ করে Admin-এর সাথে যোগাযোগ করুন।',
+          text: 'à¦†à¦ªà¦¨à¦¾à¦° à¦…à§à¦¯à¦¾à¦•à¦¾à¦‰à¦¨à§à¦Ÿà¦Ÿà¦¿ à¦¸à¦¾à¦®à¦¯à¦¼à¦¿à¦•à¦­à¦¾à¦¬à§‡ Stop / Hold à¦…à¦¬à¦¸à§à¦¥à¦¾à¦¯à¦¼ à¦°à¦¾à¦–à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡à¥¤ à¦…à¦¨à§à¦—à§à¦°à¦¹ à¦•à¦°à§‡ Admin-à¦à¦° à¦¸à¦¾à¦¥à§‡ à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦•à¦°à§à¦¨à¥¤',
         });
         setLoading(false);
         return;
@@ -133,22 +133,22 @@ export default function RoseTraderLoginPage() {
 
       setStatusMsg({
         type: 'error',
-        text: `আপনার অ্যাকাউন্টের বর্তমান অবস্থা: ${data.account_status}। অনুগ্রহ করে Admin-এর সাথে যোগাযোগ করুন।`,
+        text: `à¦†à¦ªà¦¨à¦¾à¦° à¦…à§à¦¯à¦¾à¦•à¦¾à¦‰à¦¨à§à¦Ÿà§‡à¦° à¦¬à¦°à§à¦¤à¦®à¦¾à¦¨ à¦…à¦¬à¦¸à§à¦¥à¦¾: ${data.account_status}à¥¤ à¦…à¦¨à§à¦—à§à¦°à¦¹ à¦•à¦°à§‡ Admin-à¦à¦° à¦¸à¦¾à¦¥à§‡ à¦¯à§‹à¦—à¦¾à¦¯à§‹à¦— à¦•à¦°à§à¦¨à¥¤`,
       });
       setLoading(false);
     } catch {
-      setStatusMsg({ type: 'error', text: 'লগইন যাচাই করতে সমস্যা হয়েছে।' });
+      setStatusMsg({ type: 'error', text: 'à¦²à¦—à¦‡à¦¨ à¦¯à¦¾à¦šà¦¾à¦‡ à¦•à¦°à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡à¥¤' });
       setLoading(false);
     }
   }
 
-  // ২. নতুন ট্রেডারের Access Request জমা দেওয়া (Supabase RPC)
+  // à§¨. à¦¨à¦¤à§à¦¨ à¦Ÿà§à¦°à§‡à¦¡à¦¾à¦°à§‡à¦° Access Request à¦œà¦®à¦¾ à¦¦à§‡à¦“à¦¯à¦¼à¦¾ (Supabase RPC)
   async function handleTraderRequest(e: React.FormEvent) {
     e.preventDefault();
     setStatusMsg(null);
     const cleanId = tradingId.trim();
     if (!cleanId) {
-      setStatusMsg({ type: 'error', text: 'অনুগ্রহ করে আপনার Trading ID লিখুন।' });
+      setStatusMsg({ type: 'error', text: 'à¦…à¦¨à§à¦—à§à¦°à¦¹ à¦•à¦°à§‡ à¦†à¦ªà¦¨à¦¾à¦° Trading ID à¦²à¦¿à¦–à§à¦¨à¥¤' });
       return;
     }
 
@@ -162,7 +162,7 @@ export default function RoseTraderLoginPage() {
       });
 
       if (error) {
-        setStatusMsg({ type: 'error', text: `RPC ত্রুটি: ${error.message}` });
+        setStatusMsg({ type: 'error', text: `RPC à¦¤à§à¦°à§à¦Ÿà¦¿: ${error.message}` });
         setLoading(false);
         return;
       }
@@ -176,7 +176,7 @@ export default function RoseTraderLoginPage() {
       if (!result?.ok) {
         setStatusMsg({
           type: result?.code === 'ALREADY_EXISTS' ? 'info' : 'error',
-          text: result?.message || 'এই Trading ID দিয়ে আবেদন করা যায়নি।',
+          text: result?.message || 'à¦à¦‡ Trading ID à¦¦à¦¿à¦¯à¦¼à§‡ à¦†à¦¬à§‡à¦¦à¦¨ à¦•à¦°à¦¾ à¦¯à¦¾à¦¯à¦¼à¦¨à¦¿à¥¤',
         });
         setLoading(false);
         return;
@@ -186,19 +186,19 @@ export default function RoseTraderLoginPage() {
         type: 'success',
         text:
           result.message ||
-          'আপনার Access Request সফলভাবে জমা হয়েছে! Admin অনুমোদন করলে প্রবেশ করতে পারবেন।',
+          'à¦†à¦ªà¦¨à¦¾à¦° Access Request à¦¸à¦«à¦²à¦­à¦¾à¦¬à§‡ à¦œà¦®à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡! Admin à¦…à¦¨à§à¦®à§‹à¦¦à¦¨ à¦•à¦°à¦²à§‡ à¦ªà§à¦°à¦¬à§‡à¦¶ à¦•à¦°à¦¤à§‡ à¦ªà¦¾à¦°à¦¬à§‡à¦¨à¥¤',
       });
       setTradingId('');
       setFullName('');
       setEmail('');
       setLoading(false);
     } catch {
-      setStatusMsg({ type: 'error', text: 'অনুরোধ পাঠাতে সমস্যা হয়েছে।' });
+      setStatusMsg({ type: 'error', text: 'à¦…à¦¨à§à¦°à§‹à¦§ à¦ªà¦¾à¦ à¦¾à¦¤à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡à¥¤' });
       setLoading(false);
     }
   }
 
-  // ৩. Admin ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করে /admin প্যানেলে নেওয়া
+  // à§©. Admin à¦‡à¦®à§‡à¦‡à¦² à¦“ à¦ªà¦¾à¦¸à¦“à¦¯à¦¼à¦¾à¦°à§à¦¡ à¦¦à¦¿à¦¯à¦¼à§‡ à¦²à¦—à¦‡à¦¨ à¦•à¦°à§‡ /admin à¦ªà§à¦¯à¦¾à¦¨à§‡à¦²à§‡ à¦¨à§‡à¦“à¦¯à¦¼à¦¾
   async function handleAdminLogin(e: React.FormEvent) {
     e.preventDefault();
     setStatusMsg(null);
@@ -213,7 +213,7 @@ export default function RoseTraderLoginPage() {
         });
 
       if (authError || !authData.user) {
-        setStatusMsg({ type: 'error', text: 'Admin ইমেইল বা পাসওয়ার্ড সঠিক নয়।' });
+        setStatusMsg({ type: 'error', text: 'Admin à¦‡à¦®à§‡à¦‡à¦² à¦¬à¦¾ à¦ªà¦¾à¦¸à¦“à¦¯à¦¼à¦¾à¦°à§à¦¡ à¦¸à¦ à¦¿à¦• à¦¨à¦¯à¦¼à¥¤' });
         setLoading(false);
         return;
       }
@@ -231,7 +231,7 @@ export default function RoseTraderLoginPage() {
         profile.account_status !== 'approved'
       ) {
         await supabase.auth.signOut();
-        setStatusMsg({ type: 'error', text: 'এই অ্যাকাউন্টে Admin অনুমতি নেই।' });
+        setStatusMsg({ type: 'error', text: 'à¦à¦‡ à¦…à§à¦¯à¦¾à¦•à¦¾à¦‰à¦¨à§à¦Ÿà§‡ Admin à¦…à¦¨à§à¦®à¦¤à¦¿ à¦¨à§‡à¦‡à¥¤' });
         setLoading(false);
         return;
       }
@@ -244,14 +244,14 @@ export default function RoseTraderLoginPage() {
       router.push('/admin');
       router.refresh();
     } catch {
-      setStatusMsg({ type: 'error', text: 'Admin লগইনে সমস্যা হয়েছে।' });
+      setStatusMsg({ type: 'error', text: 'Admin à¦²à¦—à¦‡à¦¨à§‡ à¦¸à¦®à¦¸à§à¦¯à¦¾ à¦¹à¦¯à¦¼à§‡à¦›à§‡à¥¤' });
       setLoading(false);
     }
   }
 
   return (
     <div className="relative min-h-screen bg-[#040c24] text-white overflow-x-hidden flex items-center justify-center px-4 py-8">
-      {/* ব্যাকগ্রাউন্ড ছবি */}
+      {/* à¦¬à§à¦¯à¦¾à¦•à¦—à§à¦°à¦¾à¦‰à¦¨à§à¦¡ à¦›à¦¬à¦¿ */}
       <div
         className="pointer-events-none fixed inset-0 bg-cover bg-top bg-no-repeat"
         style={{
@@ -259,17 +259,17 @@ export default function RoseTraderLoginPage() {
         }}
       />
 
-      {/* ডান পাশে লগইন বক্স স্পষ্ট বোঝার জন্য ডার্ক গ্রেডিয়েন্ট */}
+      {/* à¦¡à¦¾à¦¨ à¦ªà¦¾à¦¶à§‡ à¦²à¦—à¦‡à¦¨ à¦¬à¦•à§à¦¸ à¦¸à§à¦ªà¦·à§à¦Ÿ à¦¬à§‹à¦à¦¾à¦° à¦œà¦¨à§à¦¯ à¦¡à¦¾à¦°à§à¦• à¦—à§à¦°à§‡à¦¡à¦¿à¦¯à¦¼à§‡à¦¨à§à¦Ÿ */}
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-r from-[#040c24]/10 via-[#040c24]/50 to-[#03091d]/80" />
 
-      {/* চোখের পলক ফেলার অ্যানিমেশন লেয়ার */}
+      {/* à¦šà§‹à¦–à§‡à¦° à¦ªà¦²à¦• à¦«à§‡à¦²à¦¾à¦° à¦…à§à¦¯à¦¾à¦¨à¦¿à¦®à§‡à¦¶à¦¨ à¦²à§‡à¦¯à¦¼à¦¾à¦° */}
       <div
         className={`pointer-events-none fixed inset-0 bg-[#040c24]/20 transition-opacity duration-150 ${
           isBlinking ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
-      {/* পাসওয়ার্ড ফিল্ডে ফোকাস করলে চোখ ঢাকার পাঞ্জা অ্যানিমেশন */}
+      {/* à¦ªà¦¾à¦¸à¦“à¦¯à¦¼à¦¾à¦°à§à¦¡ à¦«à¦¿à¦²à§à¦¡à§‡ à¦«à§‹à¦•à¦¾à¦¸ à¦•à¦°à¦²à§‡ à¦šà§‹à¦– à¦¢à¦¾à¦•à¦¾à¦° à¦ªà¦¾à¦žà§à¦œà¦¾ à¦…à§à¦¯à¦¾à¦¨à¦¿à¦®à§‡à¦¶à¦¨ */}
       <div
         className={`pointer-events-none fixed left-8 top-1/3 z-20 flex items-center gap-2 transition-all duration-300 ${
           isCoveringEyes
@@ -278,14 +278,14 @@ export default function RoseTraderLoginPage() {
         }`}
       >
         <div className="w-16 h-12 rounded-full bg-gradient-to-b from-[#d8894c] to-[#8f4c1e] border-2 border-amber-200/40 shadow-xl flex items-center justify-center text-sm">
-          🐾
+          ðŸ¾
         </div>
         <div className="w-16 h-12 rounded-full bg-gradient-to-b from-[#d8894c] to-[#8f4c1e] border-2 border-amber-200/40 shadow-xl flex items-center justify-center text-sm">
-          🐾
+          ðŸ¾
         </div>
       </div>
 
-      {/* মূল লগইন কার্ড কন্টেইনার */}
+      {/* à¦®à§‚à¦² à¦²à¦—à¦‡à¦¨ à¦•à¦¾à¦°à§à¦¡ à¦•à¦¨à§à¦Ÿà§‡à¦‡à¦¨à¦¾à¦° */}
       <div className="relative z-10 w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
         <div className="hidden lg:block lg:col-span-6 min-h-[460px]" />
 
@@ -293,7 +293,7 @@ export default function RoseTraderLoginPage() {
           <div className="flex flex-col items-center text-center mb-5">
             <div className="w-20 h-20 rounded-full overflow-hidden border-2 border-amber-400 shadow-lg mb-2.5 bg-slate-900">
               <img
-                src="/Logo.png"
+                src="/logo.png"
                 alt="Rose Trader Logo"
                 className="w-full h-full object-cover"
               />
@@ -304,11 +304,11 @@ export default function RoseTraderLoginPage() {
             </div>
             <h1 className="text-2xl font-bold text-amber-300">Welcome Back!</h1>
             <p className="text-xs text-slate-300 mt-0.5">
-              একক লগইন পোর্টাল — আপনার আইডি অনুযায়ী প্যানেল খুলবে
+              à¦à¦•à¦• à¦²à¦—à¦‡à¦¨ à¦ªà§‹à¦°à§à¦Ÿà¦¾à¦² â€” à¦†à¦ªà¦¨à¦¾à¦° à¦†à¦‡à¦¡à¦¿ à¦…à¦¨à§à¦¯à¦¾à¦¯à¦¼à§€ à¦ªà§à¦¯à¦¾à¦¨à§‡à¦² à¦–à§à¦²à¦¬à§‡
             </p>
           </div>
 
-          {/* ৩টি ট্যাব সুইচার */}
+          {/* à§©à¦Ÿà¦¿ à¦Ÿà§à¦¯à¦¾à¦¬ à¦¸à§à¦‡à¦šà¦¾à¦° */}
           <div className="grid grid-cols-3 gap-1.5 bg-[#040b22] p-1.5 rounded-2xl border border-blue-800/50 mb-5 text-xs">
             <button
               type="button"
@@ -359,19 +359,19 @@ export default function RoseTraderLoginPage() {
             </button>
           </div>
 
-          {/* Trader ID লগইন ফর্ম */}
+          {/* Trader ID à¦²à¦—à¦‡à¦¨ à¦«à¦°à§à¦® */}
           {mode === 'trader_login' && (
             <form onSubmit={handleTraderLogin} className="space-y-4">
               <div>
                 <label className="block text-xs text-slate-300 mb-1.5">
-                  আপনার Trading ID
+                  à¦†à¦ªà¦¨à¦¾à¦° Trading ID
                 </label>
                 <input
                   type="text"
                   required
                   value={tradingId}
                   onChange={(e) => setTradingId(e.target.value)}
-                  placeholder="যেমন: QX-884920"
+                  placeholder="à¦¯à§‡à¦®à¦¨: QX-884920"
                   className="w-full rounded-xl bg-[#040b22] border border-blue-700/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
                 />
               </div>
@@ -381,13 +381,13 @@ export default function RoseTraderLoginPage() {
                 disabled={loading}
                 className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-105 disabled:opacity-60 text-slate-950 font-semibold py-2.5 text-sm transition"
               >
-                <span>{loading ? 'যাচাই হচ্ছে...' : 'Login with Trading ID'}</span>
+                <span>{loading ? 'à¦¯à¦¾à¦šà¦¾à¦‡ à¦¹à¦šà§à¦›à§‡...' : 'Login with Trading ID'}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </form>
           )}
 
-          {/* নতুন এক্সেস রিকোয়েস্ট ফর্ম */}
+          {/* à¦¨à¦¤à§à¦¨ à¦à¦•à§à¦¸à§‡à¦¸ à¦°à¦¿à¦•à§‹à¦¯à¦¼à§‡à¦¸à§à¦Ÿ à¦«à¦°à§à¦® */}
           {mode === 'trader_request' && (
             <form onSubmit={handleTraderRequest} className="space-y-3.5">
               <div>
@@ -399,27 +399,27 @@ export default function RoseTraderLoginPage() {
                   required
                   value={tradingId}
                   onChange={(e) => setTradingId(e.target.value)}
-                  placeholder="আপনার Trading ID লিখুন"
+                  placeholder="à¦†à¦ªà¦¨à¦¾à¦° Trading ID à¦²à¦¿à¦–à§à¦¨"
                   className="w-full rounded-xl bg-[#040b22] border border-blue-700/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-400"
                 />
               </div>
 
               <div>
                 <label className="block text-xs text-slate-300 mb-1.5">
-                  আপনার নাম (ঐচ্ছিক)
+                  à¦†à¦ªà¦¨à¦¾à¦° à¦¨à¦¾à¦® (à¦à¦šà§à¦›à¦¿à¦•)
                 </label>
                 <input
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="পূর্ণ নাম"
+                  placeholder="à¦ªà§‚à¦°à§à¦£ à¦¨à¦¾à¦®"
                   className="w-full rounded-xl bg-[#040b22] border border-blue-700/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-rose-400"
                 />
               </div>
 
               <div>
                 <label className="block text-xs text-slate-300 mb-1.5">
-                  Email (ঐচ্ছিক)
+                  Email (à¦à¦šà§à¦›à¦¿à¦•)
                 </label>
                 <input
                   type="email"
@@ -435,12 +435,12 @@ export default function RoseTraderLoginPage() {
                 disabled={loading}
                 className="w-full rounded-xl bg-rose-500 hover:bg-rose-400 disabled:opacity-60 text-white font-semibold py-2.5 text-sm transition"
               >
-                {loading ? 'পাঠানো হচ্ছে...' : 'Send Access Request'}
+                {loading ? 'à¦ªà¦¾à¦ à¦¾à¦¨à§‹ à¦¹à¦šà§à¦›à§‡...' : 'Send Access Request'}
               </button>
             </form>
           )}
 
-          {/* Admin লগইন ফর্ম */}
+          {/* Admin à¦²à¦—à¦‡à¦¨ à¦«à¦°à§à¦® */}
           {mode === 'admin_login' && (
             <form onSubmit={handleAdminLogin} className="space-y-3.5">
               <div>
@@ -469,7 +469,7 @@ export default function RoseTraderLoginPage() {
                     onFocus={() => setIsCoveringEyes(true)}
                     onBlur={() => setIsCoveringEyes(false)}
                     onChange={(e) => setAdminPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                     className="w-full rounded-xl bg-[#040b22] border border-blue-700/60 px-3.5 py-2.5 pr-10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
                   />
                   <button
@@ -497,7 +497,7 @@ export default function RoseTraderLoginPage() {
             </form>
           )}
 
-          {/* স্ট্যাটাস মেসেজ */}
+          {/* à¦¸à§à¦Ÿà§à¦¯à¦¾à¦Ÿà¦¾à¦¸ à¦®à§‡à¦¸à§‡à¦œ */}
           {statusMsg && (
             <div
               className={`mt-4 rounded-xl px-3.5 py-2.5 text-xs border ${
