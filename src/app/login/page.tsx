@@ -371,7 +371,7 @@ export default function RoseTraderLoginPage() {
                   required
                   value={tradingId}
                   onChange={(e) => setTradingId(e.target.value)}
-                  placeholder="à¦¯à§‡à¦®à¦¨: QX-884920"
+                  placeholder="যেমন: QX-884920"
                   className="w-full rounded-xl bg-[#040b22] border border-blue-700/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-amber-400"
                 />
               </div>
@@ -392,7 +392,7 @@ export default function RoseTraderLoginPage() {
             <form onSubmit={handleTraderRequest} className="space-y-3.5">
               <div>
                 <label className="block text-xs text-slate-300 mb-1.5">
-                  Trading ID *
+                  আপনার Trading ID
                 </label>
                 <input
                   type="text"
@@ -406,7 +406,7 @@ export default function RoseTraderLoginPage() {
 
               <div>
                 <label className="block text-xs text-slate-300 mb-1.5">
-                  à¦†à¦ªà¦¨à¦¾à¦° à¦¨à¦¾à¦® (à¦à¦šà§à¦›à¦¿à¦•)
+                  আপনার Trading ID
                 </label>
                 <input
                   type="text"
@@ -419,7 +419,7 @@ export default function RoseTraderLoginPage() {
 
               <div>
                 <label className="block text-xs text-slate-300 mb-1.5">
-                  Email (à¦à¦šà§à¦›à¦¿à¦•)
+                  আপনার Trading ID
                 </label>
                 <input
                   type="email"
@@ -445,7 +445,7 @@ export default function RoseTraderLoginPage() {
             <form onSubmit={handleAdminLogin} className="space-y-3.5">
               <div>
                 <label className="block text-xs text-slate-300 mb-1.5">
-                  Admin Email
+                  আপনার Trading ID
                 </label>
                 <input
                   type="email"
@@ -459,7 +459,7 @@ export default function RoseTraderLoginPage() {
 
               <div>
                 <label className="block text-xs text-slate-300 mb-1.5">
-                  Admin Password
+                  আপনার Trading ID
                 </label>
                 <div className="relative">
                   <input
