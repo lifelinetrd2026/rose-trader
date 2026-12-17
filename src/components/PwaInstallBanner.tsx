@@ -16,18 +16,15 @@ export default function PwaInstallBanner() {
   const [installing, setInstalling] = useState(false);
 
   useEffect(() => {
-    // Service Worker রেজিস্টার করা
     if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
-    // ইতিমধ্যে App হিসেবে ইনস্টল করা থাকলে ব্যানার দেখানো হবে না
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
       (window.navigator as unknown as { standalone?: boolean }).standalone === true;
     if (isStandalone) return;
 
-    // ইউজার আগে ব্যানার বন্ধ করে থাকলে এই সেশনে আর বিরক্ত করবে না
     const dismissed = sessionStorage.getItem('rose_trader_install_dismissed');
     if (dismissed === '1') return;
 
@@ -35,10 +32,8 @@ export default function PwaInstallBanner() {
     const iosDevice = /iphone|ipad|ipod/.test(ua);
     setIsIos(iosDevice);
 
-    // iOS Safari-তে beforeinstallprompt আসে না, তাই গাইড ব্যানার দেখানো হবে
-    if (iosDevice) {
-      setShowBanner(true);
-    }
+    // মোবাইলে ঢুকলেই নিচে ইনস্টল নোটিশ দেখানো হবে
+    setShowBanner(true);
 
     const handleBeforeInstall = (e: Event) => {
       e.preventDefault();
@@ -87,7 +82,7 @@ export default function PwaInstallBanner() {
       <div className="flex items-start gap-3">
         <div className="w-11 h-11 rounded-2xl overflow-hidden border border-amber-400 bg-slate-900 shrink-0">
           <img
-            src="/Logo.png"
+            src="/logo.png"
             alt="Rose Trader App"
             className="w-full h-full object-cover"
           />
@@ -117,7 +112,7 @@ export default function PwaInstallBanner() {
           ) : (
             <>
               <p className="text-[11px] text-slate-300 mt-1">
-                ওয়েবসাইট থেকেই এক ক্লিকে ফোনে বা পিসিতে অ্যাপ আকারে ইনস্টল করে নিন।
+                ওয়েবসাইট থেকেই অ্যাপ আকারে ফোনে ইনস্টল করে নিন।
               </p>
               {deferredPrompt ? (
                 <button
@@ -130,8 +125,8 @@ export default function PwaInstallBanner() {
                   <span>{installing ? 'ইনস্টল হচ্ছে...' : 'Install App'}</span>
                 </button>
               ) : (
-                <p className="text-[10px] text-amber-200/80 mt-1">
-                  ব্রাউজারের মেনু (⋮) থেকে <strong>Install App / Add to Home Screen</strong> চাপুন।
+                <p className="text-[10px] text-amber-200/85 mt-1">
+                  ব্রাউজারের মেনু (⋮) থেকে <strong>Install app</strong> বা <strong>Add to Home screen</strong> চাপুন।
                 </p>
               )}
             </>

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'rose-trader-pwa-v1';
-const STATIC_ASSETS = ['/login', '/dashboard', '/Logo.png', '/manifest.json'];
+const CACHE_NAME = 'rose-trader-pwa-v2';
+const STATIC_ASSETS = ['/login', '/dashboard', '/logo.png', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
