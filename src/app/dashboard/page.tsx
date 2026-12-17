@@ -53,6 +53,8 @@ type QutexMarket = {
 
 type SignalSettings = {
   min_payout_percent: number;
+  maintenance_mode?: boolean;
+  maintenance_message?: string | null;
   warning_title: string;
   warning_message: string;
   is_enabled: boolean;
@@ -188,6 +190,8 @@ function SidebarDashboardContent() {
   const [affiliateLinks, setAffiliateLinks] = useState<AffiliateLink[]>([]);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [notices, setNotices] = useState<Notice[]>([]);
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [maintenanceMessage, setMaintenanceMessage] = useState('সিস্টেম এর আপডেট চলছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।');
   const [referrals, setReferrals] = useState<ReferralRecord[]>([]);
 
   const [editName, setEditName] = useState('');
@@ -270,7 +274,7 @@ function SidebarDashboardContent() {
       // অ্যাডমিনের সেট করা সতর্কতা ও মিনিমাম পেআউট% লোড করা
       const { data: setRow } = await supabase
         .from('signal_settings')
-        .select('min_payout_percent, warning_title, warning_message, is_enabled')
+        .select('min_payout_percent, warning_title, warning_message, is_enabled, maintenance_mode, maintenance_message')
         .eq('id', 1)
         .maybeSingle();
       if (setRow) {
@@ -704,8 +708,10 @@ function SidebarDashboardContent() {
           )}
 
           {/* ================= ১. ড্যাশবোর্ড ওভারভিউ ================= */}
-          {activeMenu === 'overview' && (
+          {maintenanceMode ? (<div className="rounded-3xl bg-[#061336] border border-amber-400/50 p-8 sm:p-10 text-center space-y-3 shadow-2xl"><div className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 border border-amber-400/40 px-4 py-1.5 text-xs font-bold text-amber-300">⚠ সিস্টেম এর আপডেট চলছে</div><h2 className="text-lg sm:text-xl font-extrabold text-white">সিস্টেম এর আপডেট চলছে</h2><p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">{maintenanceMessage}</p></div>) : (<>
+            {activeMenu === 'overview' && (
             <div className="space-y-6">
+              {notices.length > 0 && (<div className="rounded-2xl bg-gradient-to-r from-amber-500/15 via-[#071947] to-purple-500/15 border border-amber-400/40 p-4 space-y-2.5"><div className="flex items-center justify-between"><span className="text-xs font-bold text-amber-300">📢 গুরুত্বপূর্ণ নোটিশ</span><span className="text-[10px] text-slate-400">{notices.length}টি সক্রিয়</span></div><div className="space-y-2">{notices.map((n) => (<div key={n.id} className="rounded-xl bg-[#040c24]/90 border border-blue-900/60 px-3.5 py-2.5"><p className="text-xs font-bold text-white">{n.title}</p><p className="text-[11px] text-slate-300 mt-0.5">{n.message}</p></div>))}</div></div>)}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="rounded-2xl bg-[#061336] border border-amber-400/35 p-4">
                   <p className="text-xs text-amber-300">বর্তমান পয়েন্ট</p>
@@ -1385,6 +1391,7 @@ function SidebarDashboardContent() {
                       <p className="text-xs text-slate-300 mt-1 whitespace-pre-line">{n.message}</p>
                     </div>
                   ))}
+          )}
                 </div>
               )}
             </div>

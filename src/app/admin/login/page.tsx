@@ -123,6 +123,9 @@ export default function RoseTraderAdminPanel() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [maintenanceMode, setMaintenanceMode] = useState(false);
+  const [maintenanceMessage, setMaintenanceMessage] = useState('সিস্টেম এর আপডেট চলছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।');
+  const [togglingMaintenance, setTogglingMaintenance] = useState(false);
 
   // অ্যাডমিন যাচাই এবং সব ডাটা লোড করার ফাংশন
   const loadAllData = useCallback(async () => {
@@ -185,7 +188,10 @@ export default function RoseTraderAdminPanel() {
         .select('*')
         .order('created_at', { ascending: false });
       setNotices((noticeRows as NoticeItem[]) || []);
-    } catch {
+    
+      const { data: maintRow } = await supabase.from('signal_settings').select('maintenance_mode, maintenance_message').eq('id', 1).maybeSingle();
+      if (maintRow) { setMaintenanceMode(Boolean(maintRow.maintenance_mode)); if (maintRow.maintenance_message) setMaintenanceMessage(String(maintRow.maintenance_message)); }
+} catch {
       setToastMsg({ type: 'error', text: 'ডাটা লোড করতে সমস্যা হয়েছে।' });
     } finally {
       setLoading(false);
@@ -195,6 +201,18 @@ export default function RoseTraderAdminPanel() {
   useEffect(() => {
     loadAllData();
   }, [loadAllData]);
+  async function handleToggleMaintenance() {
+    setTogglingMaintenance(true);
+    setToastMsg(null);
+    const nextVal = !maintenanceMode;
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.from('signal_settings').update({ maintenance_mode: nextVal, maintenance_message: maintenanceMessage }).eq('id', 1);
+      if (error) { setToastMsg({ type: 'error', text: `আপডেট ব্যর্থ: ${error.message}` }); }
+      else { setMaintenanceMode(nextVal); setToastMsg({ type: 'success', text: nextVal ? 'সিস্টেম আপডেট চলমান করা হয়েছে।' : 'সিস্টেম স্বাভাবিক অবস্থায় চালু করা হয়েছে।' }); }
+    } finally { setTogglingMaintenance(false); }
+  }
+
 
   // ইউজারের স্ট্যাটাস পরিবর্তন (Approve / Stop-Hold / Reject)
   async function handleUserStatus(
@@ -508,7 +526,10 @@ export default function RoseTraderAdminPanel() {
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
-            <button
+            <div className="flex flex-wrap items-center gap-2.5">
+            {maintenanceMode && (<span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-300 px-3 py-1.5 text-xs font-bold animate-pulse">⚠ সিস্টেম আপডেট চলমান</span>)}
+            <button type="button" disabled={togglingMaintenance} onClick={handleToggleMaintenance} className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${maintenanceMode ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-[#061336] text-amber-300 border-amber-400/40 hover:bg-[#0a1d4f]'}`}>{togglingMaintenance ? 'পরিবর্তন হচ্ছে...' : maintenanceMode ? 'আপডেট সুইচ: ON' : 'আপডেট সুইচ: OFF'}</button>
+<button
               type="button"
               onClick={handleLogout}
               className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 px-3.5 py-2.5 text-xs font-semibold text-rose-300 transition"
