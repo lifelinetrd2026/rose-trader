@@ -529,7 +529,7 @@ export default function RoseTraderAdminPanel() {
         <div className="rounded-3xl bg-gradient-to-r from-[#07163d] via-[#0c235c] to-[#07163d] border border-amber-400/35 p-5 sm:p-6 shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-amber-400 shadow-lg bg-slate-900 shrink-0">
-              <img src="/Logo.png" alt="Rose Trader" className="w-full h-full object-cover" />
+              <img src="/logo.png" alt="Rose Trader" className="w-full h-full object-cover" />
             </div>
             <div>
               <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/25 px-2.5 py-0.5 rounded-full mb-1">

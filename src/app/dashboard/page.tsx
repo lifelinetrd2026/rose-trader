@@ -643,7 +643,7 @@ function SidebarDashboardContent() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-2xl overflow-hidden border border-amber-400 bg-slate-900 shrink-0">
-                <img src="/Logo.png" alt="Rose Trader" className="w-full h-full object-cover" />
+                <img src="/logo.png" alt="Rose Trader" className="w-full h-full object-cover" />
               </div>
               <div>
                 <p className="text-sm font-bold text-amber-300 tracking-wide">ROSE TRADER</p>
@@ -665,7 +665,7 @@ function SidebarDashboardContent() {
               {avatarUrl ? (
                 <img src={avatarUrl} alt="Profile" className="w-full h-full object-cover" />
               ) : (
-                <img src="/Logo.png" alt="Rose Trader" className="w-full h-full object-cover" />
+                <img src="/logo.png" alt="Rose Trader" className="w-full h-full object-cover" />
               )}
             </div>
             <div className="min-w-0">
@@ -748,7 +748,7 @@ function SidebarDashboardContent() {
             </button>
 
             <div className="w-9 h-9 rounded-full overflow-hidden border border-amber-400 shrink-0">
-              <img src="/Logo.png" alt="Rose Trader" className="w-full h-full object-cover" />
+              <img src="/logo.png" alt="Rose Trader" className="w-full h-full object-cover" />
             </div>
 
             <div>
@@ -1308,7 +1308,7 @@ function SidebarDashboardContent() {
                           />
                         ) : (
                           <img
-                            src="/Logo.png"
+                            src="/logo.png"
                             alt="Rose Trader"
                             className="w-full h-full object-cover"
                           />
