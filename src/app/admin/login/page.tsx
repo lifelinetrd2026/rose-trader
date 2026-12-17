@@ -38,7 +38,7 @@ type TraderProfile = {
   created_at?: string | null;
 };
 
-// ২. নতুন বন্ধু জয়েন রিকোয়েস্টের টাইপ
+// ২. নতুন বন্ধু জয়েন রিকোয়েস্টের টাইপ
 type FriendJoinRequest = {
   id: string;
   referrer_profile_id: string;
@@ -52,7 +52,7 @@ type FriendJoinRequest = {
   created_at: string;
 };
 
-// ৩. অ্যাডমিনের সেভ করা অ্যাফিলিয়েট লিঙ্কের টাইপ
+// ৩. অ্যাডমিনের সেভ করা অ্যাফিলিয়েট লিঙ্কের টাইপ
 type AdminAffiliateLink = {
   id: string;
   title: string;
@@ -72,7 +72,7 @@ type NoticeItem = {
   created_at: string;
 };
 
-// ৫. ক্যাম্পেইন ও পয়েন্ট সেটিংসের টাইপ
+// ৫. ক্যাম্পেইন ও পয়েন্ট সেটিংসের টাইপ
 type CampaignItem = {
   id: string;
   title: string;
@@ -102,12 +102,12 @@ export default function RoseTraderAdminPanel() {
   const [filterStatus, setFilterStatus] = useState<'all' | 'pending' | 'approved' | 'suspended' | 'rejected'>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // অ্যাফিলিয়েট লিঙ্ক যুক্ত করার ফর্ম স্টেট
+  // অ্যাফিলিয়েট লিঙ্ক যুক্ত করার ফর্ম স্টেট
   const [affTitle, setAffTitle] = useState('');
   const [affUrl, setAffUrl] = useState('');
   const [affNotes, setAffNotes] = useState('');
 
-  // ক্যাম্পেইন ও পয়েন্ট সেটিং ফর্ম স্টেট
+  // ক্যাম্পেইন ও পয়েন্ট সেটিং ফর্ম স্টেট
   const [campTitle, setCampTitle] = useState('');
   const [campDesc, setCampDesc] = useState('');
   const [campPointsPerRef, setCampPointsPerRef] = useState<number>(1);
@@ -124,8 +124,11 @@ export default function RoseTraderAdminPanel() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
-  const [maintenanceMessage, setMaintenanceMessage] = useState('সিস্টেম এর আপডেট চলছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।');
+  const [maintenanceMessage, setMaintenanceMessage] = useState(
+    'সিস্টেম এর আপডেট চলছে। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।'
+  );
   const [togglingMaintenance, setTogglingMaintenance] = useState(false);
+  const [adminSidebarOpen, setAdminSidebarOpen] = useState(false);
 
   // অ্যাডমিন যাচাই এবং সব ডাটা লোড করার ফাংশন
   const loadAllData = useCallback(async () => {
@@ -161,14 +164,14 @@ export default function RoseTraderAdminPanel() {
         .order('created_at', { ascending: false });
       setTraders((traderRows as TraderProfile[]) || []);
 
-      // নতুন বন্ধু জয়েন রিকোয়েস্ট তালিকা
+      // নতুন বন্ধু জয়েন রিকোয়েস্ট তালিকা
       const { data: reqRows } = await supabase
         .from('referral_requests')
         .select('*')
         .order('created_at', { ascending: false });
       setFriendRequests((reqRows as FriendJoinRequest[]) || []);
 
-      // অ্যাডমিনের অ্যাফিলিয়েট লিঙ্ক তালিকা
+      // অ্যাডমিনের অ্যাফিলিয়েট লিঙ্ক তালিকা
       const { data: linkRows } = await supabase
         .from('affiliate_links')
         .select('*')
@@ -188,11 +191,21 @@ export default function RoseTraderAdminPanel() {
         .select('*')
         .order('created_at', { ascending: false });
       setNotices((noticeRows as NoticeItem[]) || []);
-    
-      const { data: maintRow } = await supabase.from('signal_settings').select('maintenance_mode, maintenance_message').eq('id', 1).maybeSingle();
-      if (maintRow) { setMaintenanceMode(Boolean(maintRow.maintenance_mode)); if (maintRow.maintenance_message) setMaintenanceMessage(String(maintRow.maintenance_message)); }
-} catch {
-      setToastMsg({ type: 'error', text: 'ডাটা লোড করতে সমস্যা হয়েছে।' });
+
+      // সিস্টেম আপডেট / মেইনটেন্যান্স স্ট্যাটাস
+      const { data: maintRow } = await supabase
+        .from('signal_settings')
+        .select('maintenance_mode, maintenance_message')
+        .eq('id', 1)
+        .maybeSingle();
+      if (maintRow) {
+        setMaintenanceMode(Boolean(maintRow.maintenance_mode));
+        if (maintRow.maintenance_message) {
+          setMaintenanceMessage(String(maintRow.maintenance_message));
+        }
+      }
+    } catch {
+      setToastMsg({ type: 'error', text: 'ডাটা লোড করতে সমস্যা হয়েছে।' });
     } finally {
       setLoading(false);
     }
@@ -201,18 +214,33 @@ export default function RoseTraderAdminPanel() {
   useEffect(() => {
     loadAllData();
   }, [loadAllData]);
+
+  // মেইনটেন্যান্স / আপডেট সুইচ টগল
   async function handleToggleMaintenance() {
     setTogglingMaintenance(true);
     setToastMsg(null);
     const nextVal = !maintenanceMode;
     try {
       const supabase = createClient();
-      const { error } = await supabase.from('signal_settings').update({ maintenance_mode: nextVal, maintenance_message: maintenanceMessage }).eq('id', 1);
-      if (error) { setToastMsg({ type: 'error', text: `আপডেট ব্যর্থ: ${error.message}` }); }
-      else { setMaintenanceMode(nextVal); setToastMsg({ type: 'success', text: nextVal ? 'সিস্টেম আপডেট চলমান করা হয়েছে।' : 'সিস্টেম স্বাভাবিক অবস্থায় চালু করা হয়েছে।' }); }
-    } finally { setTogglingMaintenance(false); }
+      const { error } = await supabase
+        .from('signal_settings')
+        .update({ maintenance_mode: nextVal, maintenance_message: maintenanceMessage })
+        .eq('id', 1);
+      if (error) {
+        setToastMsg({ type: 'error', text: `আপডেট ব্যর্থ: ${error.message}` });
+      } else {
+        setMaintenanceMode(nextVal);
+        setToastMsg({
+          type: 'success',
+          text: nextVal
+            ? 'সিস্টেম আপডেট চলমান করা হয়েছে।'
+            : 'সিস্টেম স্বাভাবিক অবস্থায় চালু করা হয়েছে।',
+        });
+      }
+    } finally {
+      setTogglingMaintenance(false);
+    }
   }
-
 
   // ইউজারের স্ট্যাটাস পরিবর্তন (Approve / Stop-Hold / Reject)
   async function handleUserStatus(
@@ -234,17 +262,17 @@ export default function RoseTraderAdminPanel() {
         setTraders((prev) =>
           prev.map((t) => (t.id === traderId ? { ...t, account_status: newStatus } : t))
         );
-        setToastMsg({ type: 'success', text: `ইউজারের অবস্থা "${newStatus}" করা হয়েছে।` });
+        setToastMsg({ type: 'success', text: `ইউজারের অবস্থা "${newStatus}" করা হয়েছে।` });
       }
     } finally {
       setBusyId(null);
     }
   }
 
-  // ইউজারকে স্থায়ীভাবে বাদ (Remove / Delete) দেওয়া
+  // ইউজারকে স্থায়ীভাবে বাদ (Remove / Delete) দেওয়া
   async function handleRemoveUser(trader: TraderProfile) {
     const ok = window.confirm(
-      `আপনি কি নিশ্চিতভাবে "${trader.trading_id || trader.full_name}" ইউজারকে স্থায়ীভাবে বাদ দিতে চান?`
+      `আপনি কি নিশ্চিতভাবে "${trader.trading_id || trader.full_name}" ইউজারকে স্থায়ীভাবে বাদ দিতে চান?`
     );
     if (!ok) return;
 
@@ -254,17 +282,17 @@ export default function RoseTraderAdminPanel() {
       const supabase = createClient();
       const { error } = await supabase.from('profiles').delete().eq('id', trader.id);
       if (error) {
-        setToastMsg({ type: 'error', text: `বাদ দেওয়া যায়নি: ${error.message}` });
+        setToastMsg({ type: 'error', text: `বাদ দেওয়া যায়নি: ${error.message}` });
       } else {
         setTraders((prev) => prev.filter((t) => t.id !== trader.id));
-        setToastMsg({ type: 'success', text: 'ইউজারকে সিস্টেম থেকে বাদ দেওয়া হয়েছে।' });
+        setToastMsg({ type: 'success', text: 'ইউজারকে সিস্টেম থেকে বাদ দেওয়া হয়েছে।' });
       }
     } finally {
       setBusyId(null);
     }
   }
 
-  // নতুন বন্ধু জয়েন রিকোয়েস্ট Approve করলে পয়েন্ট যুক্ত হবে
+  // নতুন বন্ধু জয়েন রিকোয়েস্ট Approve করলে পয়েন্ট যুক্ত হবে
   async function handleApproveFriendRequest(req: FriendJoinRequest) {
     setToastMsg(null);
     setBusyId(req.id);
@@ -279,7 +307,7 @@ export default function RoseTraderAdminPanel() {
       if (error || !res?.ok) {
         setToastMsg({
           type: 'error',
-          text: error?.message || res?.message || 'Approve করা যায়নি।',
+          text: error?.message || res?.message || 'Approve করা যায়নি।',
         });
       } else {
         setFriendRequests((prev) =>
@@ -294,7 +322,7 @@ export default function RoseTraderAdminPanel() {
         );
         setToastMsg({
           type: 'success',
-          text: res.message || 'বন্ধু জয়েন রিকোয়েস্ট Approve হয়েছে ও পয়েন্ট যোগ হয়েছে!',
+          text: res.message || 'বন্ধু জয়েন রিকোয়েস্ট Approve হয়েছে ও পয়েন্ট যোগ হয়েছে!',
         });
       }
     } finally {
@@ -302,7 +330,7 @@ export default function RoseTraderAdminPanel() {
     }
   }
 
-  // নতুন বন্ধু জয়েন রিকোয়েস্ট Reject করা
+  // নতুন বন্ধু জয়েন রিকোয়েস্ট Reject করা
   async function handleRejectFriendRequest(reqId: string) {
     setToastMsg(null);
     setBusyId(reqId);
@@ -319,7 +347,7 @@ export default function RoseTraderAdminPanel() {
         setFriendRequests((prev) =>
           prev.map((item) => (item.id === reqId ? { ...item, status: 'rejected' } : item))
         );
-        setToastMsg({ type: 'success', text: 'রিকোয়েস্ট Reject করা হয়েছে।' });
+        setToastMsg({ type: 'success', text: 'রিকোয়েস্ট Reject করা হয়েছে।' });
       }
     } finally {
       setBusyId(null);
@@ -347,13 +375,13 @@ export default function RoseTraderAdminPanel() {
         .single();
 
       if (error) {
-        setToastMsg({ type: 'error', text: `লিঙ্ক সেভ হয়নি: ${error.message}` });
+        setToastMsg({ type: 'error', text: `লিঙ্ক সেভ হয়নি: ${error.message}` });
       } else if (data) {
         setAffiliateLinks((prev) => [data as AdminAffiliateLink, ...prev]);
         setAffTitle('');
         setAffUrl('');
         setAffNotes('');
-        setToastMsg({ type: 'success', text: 'নতুন অ্যাফিলিয়েট লিঙ্ক সেভ করা হয়েছে!' });
+        setToastMsg({ type: 'success', text: 'নতুন অ্যাফিলিয়েট লিঙ্ক সেভ করা হয়েছে!' });
       }
     } finally {
       setBusyId(null);
@@ -378,11 +406,11 @@ export default function RoseTraderAdminPanel() {
     const { error } = await supabase.from('affiliate_links').delete().eq('id', id);
     if (!error) {
       setAffiliateLinks((prev) => prev.filter((l) => l.id !== id));
-      setToastMsg({ type: 'success', text: 'অ্যাফিলিয়েট লিঙ্ক ডিলিট করা হয়েছে।' });
+      setToastMsg({ type: 'success', text: 'অ্যাফিলিয়েট লিঙ্ক ডিলিট করা হয়েছে।' });
     }
   }
 
-  // নতুন ক্যাম্পেইন ও পয়েন্ট সেটিংস তৈরি করা
+  // নতুন ক্যাম্পেইন ও পয়েন্ট সেটিংস তৈরি করা
   async function handleCreateCampaign(e: React.FormEvent) {
     e.preventDefault();
     if (!campTitle.trim() || !campDesc.trim()) return;
@@ -406,14 +434,14 @@ export default function RoseTraderAdminPanel() {
         .single();
 
       if (error) {
-        setToastMsg({ type: 'error', text: `ক্যাম্পেইন তৈরি হয়নি: ${error.message}` });
+        setToastMsg({ type: 'error', text: `ক্যাম্পেইন তৈরি হয়নি: ${error.message}` });
       } else if (data) {
         setCampaigns((prev) => [data as CampaignItem, ...prev]);
         setCampTitle('');
         setCampDesc('');
         setCampPointsPerRef(1);
         setCampTargetPoints(100);
-        setToastMsg({ type: 'success', text: 'নতুন ক্যাম্পেইন ও পয়েন্ট নিয়ম চালু হয়েছে!' });
+        setToastMsg({ type: 'success', text: 'নতুন ক্যাম্পেইন ও পয়েন্ট নিয়ম চালু হয়েছে!' });
       }
     } finally {
       setBusyId(null);
@@ -425,7 +453,7 @@ export default function RoseTraderAdminPanel() {
     const { error } = await supabase.from('campaigns').delete().eq('id', id);
     if (!error) {
       setCampaigns((prev) => prev.filter((c) => c.id !== id));
-      setToastMsg({ type: 'success', text: 'ক্যাম্পেইন ডিলিট করা হয়েছে।' });
+      setToastMsg({ type: 'success', text: 'ক্যাম্পেইন ডিলিট করা হয়েছে।' });
     }
   }
 
@@ -450,12 +478,12 @@ export default function RoseTraderAdminPanel() {
         .single();
 
       if (error) {
-        setToastMsg({ type: 'error', text: `নোটিশ প্রকাশ হয়নি: ${error.message}` });
+        setToastMsg({ type: 'error', text: `নোটিশ প্রকাশ হয়নি: ${error.message}` });
       } else if (data) {
         setNotices((prev) => [data as NoticeItem, ...prev]);
         setNoticeTitle('');
         setNoticeMessage('');
-        setToastMsg({ type: 'success', text: 'নতুন নোটিশ প্রকাশিত হয়েছে!' });
+        setToastMsg({ type: 'success', text: 'নতুন নোটিশ প্রকাশিত হয়েছে!' });
       }
     } finally {
       setBusyId(null);
@@ -467,7 +495,7 @@ export default function RoseTraderAdminPanel() {
     const { error } = await supabase.from('notices').delete().eq('id', id);
     if (!error) {
       setNotices((prev) => prev.filter((n) => n.id !== id));
-      setToastMsg({ type: 'success', text: 'নোটিশ ডিলিট করা হয়েছে।' });
+      setToastMsg({ type: 'success', text: 'নোটিশ ডিলিট করা হয়েছে।' });
     }
   }
 
@@ -497,7 +525,7 @@ export default function RoseTraderAdminPanel() {
   return (
     <div className="min-h-screen bg-[#03091e] text-white px-4 py-6 sm:px-8">
       <div className="max-w-7xl mx-auto">
-        {/* উপরের প্রিমিয়াম হেডার */}
+        {/* উপরের প্রিমিয়াম হেডার */}
         <div className="rounded-3xl bg-gradient-to-r from-[#07163d] via-[#0c235c] to-[#07163d] border border-amber-400/35 p-5 sm:p-6 shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-amber-400 shadow-lg bg-slate-900 shrink-0">
@@ -512,12 +540,20 @@ export default function RoseTraderAdminPanel() {
                 Admin Control & Referral Point Center
               </h1>
               <p className="text-xs text-slate-300">
-                ইউজার নিয়ন্ত্রণ, বন্ধু জয়েন যাচাই ও পয়েন্ট প্রদান, অ্যাফিলিয়েট লিঙ্ক, ক্যাম্পেইন ও নোটিশ
+                ইউজার নিয়ন্ত্রণ, বন্ধু জয়েন যাচাই ও পয়েন্ট প্রদান, অ্যাফিলিয়েট লিঙ্ক, ক্যাম্পেইন ও নোটিশ
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setAdminSidebarOpen((v) => !v)}
+              className="rounded-xl bg-[#071845] hover:bg-[#0c2361] border border-blue-700/60 px-3 py-2 text-xs font-bold text-amber-300 transition"
+            >
+              ☰ সাইড মেনু
+            </button>
+
             <button
               type="button"
               onClick={loadAllData}
@@ -526,14 +562,30 @@ export default function RoseTraderAdminPanel() {
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
             </button>
-            <div className="flex flex-wrap items-center gap-2.5">
-            {maintenanceMode && (<span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-300 px-3 py-1.5 text-xs font-bold animate-pulse">⚠ সিস্টেম আপডেট চলমান</span>)}
-            <button type="button" disabled={togglingMaintenance} onClick={handleToggleMaintenance} className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${maintenanceMode ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-[#061336] text-amber-300 border-amber-400/40 hover:bg-[#0a1d4f]'}`}>{togglingMaintenance ? 'পরিবর্তন হচ্ছে...' : maintenanceMode ? 'আপডেট সুইচ: ON' : 'আপডেট সুইচ: OFF'}</button>
-<div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => setAdminSidebarOpen((v) => !v)} className="rounded-xl bg-[#071845] hover:bg-[#0c2361] border border-blue-700/60 px-3 py-2 text-xs font-bold text-amber-300">☰ সাইড মেনু</button>
-              {maintenanceMode && (<span className="rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-300 px-3 py-1.5 text-xs font-bold animate-pulse">⚠ সিস্টেম আপডেট চলমান</span>)}
-              <button type="button" disabled={togglingMaintenance} onClick={handleToggleMaintenance} className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${maintenanceMode ? 'bg-amber-400 text-slate-950 border-amber-300' : 'bg-[#061336] text-amber-300 border-amber-400/40 hover:bg-[#0a1d4f]'}`}>{togglingMaintenance ? 'পরিবর্তন হচ্ছে...' : maintenanceMode ? 'আপডেট সুইচ: ON' : 'আপডেট সুইচ: OFF'}</button>
-            </div>
+
+            {maintenanceMode && (
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500/20 border border-amber-400/60 text-amber-300 px-3 py-1.5 text-xs font-bold animate-pulse">
+                ⚠ সিস্টেম আপডেট চলমান
+              </span>
+            )}
+
+            <button
+              type="button"
+              disabled={togglingMaintenance}
+              onClick={handleToggleMaintenance}
+              className={`rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                maintenanceMode
+                  ? 'bg-amber-400 text-slate-950 border-amber-300'
+                  : 'bg-[#061336] text-amber-300 border-amber-400/40 hover:bg-[#0a1d4f]'
+              }`}
+            >
+              {togglingMaintenance
+                ? 'পরিবর্তন হচ্ছে...'
+                : maintenanceMode
+                ? 'আপডেট সুইচ: ON'
+                : 'আপডেট সুইচ: OFF'}
+            </button>
+
             <button
               type="button"
               onClick={handleLogout}
@@ -565,7 +617,7 @@ export default function RoseTraderAdminPanel() {
 
           <div className="rounded-2xl bg-[#061336] border border-emerald-500/35 p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-emerald-300">বন্ধু জয়েন রিকোয়েস্ট</p>
+              <p className="text-xs text-emerald-300">বন্ধু জয়েন রিকোয়েস্ট</p>
               <p className="text-2xl font-bold text-emerald-400 mt-1">{pendingFriendReqs}</p>
             </div>
             <UserPlus className="w-7 h-7 text-emerald-400" />
@@ -573,7 +625,7 @@ export default function RoseTraderAdminPanel() {
 
           <div className="rounded-2xl bg-[#061336] border border-rose-500/35 p-4 flex items-center justify-between">
             <div>
-              <p className="text-xs text-rose-300">অ্যাফিলিয়েট লিঙ্ক</p>
+              <p className="text-xs text-rose-300">অ্যাফিলিয়েট লিঙ্ক</p>
               <p className="text-2xl font-bold text-rose-400 mt-1">{affiliateLinks.length}</p>
             </div>
             <Link2 className="w-7 h-7 text-rose-400" />
@@ -661,9 +713,81 @@ export default function RoseTraderAdminPanel() {
           </div>
         )}
 
-        
         {/* ADMIN SIDEBAR DRAWER */}
-        {adminSidebarOpen && (<div className="mb-5 rounded-2xl bg-[#061336] border border-amber-400/40 p-4"><div className="flex items-center justify-between mb-3"><span className="text-xs font-bold text-amber-300">অ্যাডমিন সাইডবার মেনু</span><button type="button" onClick={() => setAdminSidebarOpen(false)} className="text-xs text-slate-400 hover:text-white">বন্ধ করুন ✕</button></div><div className="flex flex-wrap gap-2"><button type="button" onClick={() => { setActiveTab('traders'); setAdminSidebarOpen(false); }} className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-amber-400">Traders</button><button type="button" onClick={() => { setActiveTab('friend_requests'); setAdminSidebarOpen(false); }} className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-emerald-400">Friend Joins</button><button type="button" onClick={() => { setActiveTab('affiliate'); setAdminSidebarOpen(false); }} className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-rose-400">Affiliate Links</button><button type="button" onClick={() => { setActiveTab('campaigns'); setAdminSidebarOpen(false); }} className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-blue-400">Campaigns & Pts</button><button type="button" onClick={() => { setActiveTab('notices'); setAdminSidebarOpen(false); }} className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-purple-400">Notices</button><button type="button" onClick={() => router.push('/dashboard')} className="rounded-xl bg-amber-400 text-slate-950 px-3.5 py-2 text-xs font-bold hover:bg-amber-300">📈 Qutex Signal</button></div></div>)}
+        {adminSidebarOpen && (
+          <div className="mb-5 rounded-2xl bg-[#061336] border border-amber-400/40 p-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-xs font-bold text-amber-300">অ্যাডমিন সাইডবার মেনু</span>
+              <button
+                type="button"
+                onClick={() => setAdminSidebarOpen(false)}
+                className="text-xs text-slate-400 hover:text-white"
+              >
+                বন্ধ করুন ✕
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('traders');
+                  setAdminSidebarOpen(false);
+                }}
+                className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-amber-400"
+              >
+                Traders
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('friend_requests');
+                  setAdminSidebarOpen(false);
+                }}
+                className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-emerald-400"
+              >
+                Friend Joins
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('affiliate');
+                  setAdminSidebarOpen(false);
+                }}
+                className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-rose-400"
+              >
+                Affiliate Links
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('campaigns');
+                  setAdminSidebarOpen(false);
+                }}
+                className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-blue-400"
+              >
+                Campaigns & Pts
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('notices');
+                  setAdminSidebarOpen(false);
+                }}
+                className="rounded-xl bg-[#040c24] border border-blue-800/60 px-3 py-2 text-xs font-semibold text-white hover:border-purple-400"
+              >
+                Notices
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push('/dashboard')}
+                className="rounded-xl bg-amber-400 text-slate-950 px-3.5 py-2 text-xs font-bold hover:bg-amber-300"
+              >
+                📈 Qutex Signal
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* ================= TAB 1: TRADERS ================= */}
         {activeTab === 'traders' && (
           <div>
@@ -710,9 +834,9 @@ export default function RoseTraderAdminPanel() {
                         <th className="py-3.5 px-4">ইউজার</th>
                         <th className="py-3.5 px-4">Trading ID</th>
                         <th className="py-3.5 px-4">মোবাইল</th>
-                        <th className="py-3.5 px-4">পয়েন্ট</th>
+                        <th className="py-3.5 px-4">পয়েন্ট</th>
                         <th className="py-3.5 px-4">স্ট্যাটাস</th>
-                        <th className="py-3.5 px-4 text-right">নিয়ন্ত্রণ</th>
+                        <th className="py-3.5 px-4 text-right">নিয়ন্ত্রণ</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-blue-900/40">
@@ -834,16 +958,16 @@ export default function RoseTraderAdminPanel() {
           <div className="rounded-2xl bg-[#061336] border border-emerald-500/35 overflow-hidden shadow-xl">
             <div className="p-4 border-b border-blue-900/60">
               <h2 className="text-base font-bold text-emerald-300">
-                নতুন বন্ধু জয়েন রিকোয়েস্ট (Invited Trading IDs)
+                নতুন বন্ধু জয়েন রিকোয়েস্ট (Invited Trading IDs)
               </h2>
               <p className="text-xs text-slate-300 mt-0.5">
-                ইউজার যে বন্ধুর Trading ID জমা দিয়েছে, তা যাচাই করে Approve করলে রেফারকারী ইউজারের পয়েন্ট যুক্ত হবে
+                ইউজার যে বন্ধুর Trading ID জমা দিয়েছে, তা যাচাই করে Approve করলে রেফারকারী ইউজারের পয়েন্ট যুক্ত হবে
               </p>
             </div>
 
             {friendRequests.length === 0 ? (
               <div className="p-10 text-center text-xs text-slate-400">
-                এখনো কোনো বন্ধু জয়েন রিকোয়েস্ট আসেনি।
+                এখনো কোনো বন্ধু জয়েন রিকোয়েস্ট আসেনি।
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -852,7 +976,7 @@ export default function RoseTraderAdminPanel() {
                     <tr className="border-b border-blue-900/70 bg-[#040d26] text-[11px] text-slate-400">
                       <th className="py-3 px-4">রেফারকারী Trader ID</th>
                       <th className="py-3 px-4">নতুন বন্ধুর Trading ID</th>
-                      <th className="py-3 px-4">পয়েন্ট</th>
+                      <th className="py-3 px-4">পয়েন্ট</th>
                       <th className="py-3 px-4">অবস্থা</th>
                       <th className="py-3 px-4 text-right">যাচাই</th>
                     </tr>
@@ -932,10 +1056,10 @@ export default function RoseTraderAdminPanel() {
             >
               <h2 className="text-base font-bold text-rose-300 flex items-center gap-2">
                 <Plus className="w-4 h-4" />
-                <span>নতুন অ্যাফিলিয়েট লিঙ্ক যুক্ত করুন</span>
+                <span>নতুন অ্যাফিলিয়েট লিঙ্ক যুক্ত করুন</span>
               </h2>
               <p className="text-[11px] text-slate-400">
-                আপনি যেকোনো প্ল্যাটফর্ম/ব্রোকার বা ক্যাম্পেইনের অ্যাফিলিয়েট লিঙ্ক এখানে সেভ করলে ইউজাররা কপি করে শেয়ার করতে পারবে।
+                আপনি যেকোনো প্ল্যাটফর্ম/ব্রোকার বা ক্যাম্পেইনের অ্যাফিলিয়েট লিঙ্ক এখানে সেভ করলে ইউজাররা কপি করে শেয়ার করতে পারবে।
               </p>
 
               <div>
@@ -968,7 +1092,7 @@ export default function RoseTraderAdminPanel() {
                   type="text"
                   value={affNotes}
                   onChange={(e) => setAffNotes(e.target.value)}
-                  placeholder="যেমন: এই লিঙ্ক দিয়ে অ্যাকাউন্ট খুলে Trading ID জমা দিতে বলুন"
+                  placeholder="যেমন: এই লিঙ্ক দিয়ে অ্যাকাউন্ট খুলে Trading ID জমা দিতে বলুন"
                   className="w-full rounded-xl bg-[#040c24] border border-blue-800/60 px-3.5 py-2 text-xs text-white"
                 />
               </div>
@@ -985,7 +1109,7 @@ export default function RoseTraderAdminPanel() {
             <div className="lg:col-span-7 space-y-3">
               {affiliateLinks.length === 0 ? (
                 <div className="rounded-2xl bg-[#061336] border border-blue-800/50 p-8 text-center text-xs text-slate-400">
-                  এখনো কোনো অ্যাফিলিয়েট লিঙ্ক যুক্ত করা হয়নি।
+                  এখনো কোনো অ্যাফিলিয়েট লিঙ্ক যুক্ত করা হয়নি।
                 </div>
               ) : (
                 affiliateLinks.map((link) => (
@@ -1050,7 +1174,7 @@ export default function RoseTraderAdminPanel() {
             >
               <h2 className="text-base font-bold text-blue-300 flex items-center gap-2">
                 <Coins className="w-4 h-4" />
-                <span>ক্যাম্পেইন ও পয়েন্ট সেটিংস</span>
+                <span>ক্যাম্পেইন ও পয়েন্ট সেটিংস</span>
               </h2>
 
               <div>
@@ -1068,7 +1192,7 @@ export default function RoseTraderAdminPanel() {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs text-slate-300 mb-1">
-                    প্রতি সফল রেফারে পয়েন্ট
+                    প্রতি সফল রেফারে পয়েন্ট
                   </label>
                   <input
                     type="number"
@@ -1081,7 +1205,7 @@ export default function RoseTraderAdminPanel() {
 
                 <div>
                   <label className="block text-xs text-slate-300 mb-1">
-                    টার্গেট পয়েন্ট (যেমন ১০০)
+                    টার্গেট পয়েন্ট (যেমন ১০০)
                   </label>
                   <input
                     type="number"
@@ -1095,13 +1219,13 @@ export default function RoseTraderAdminPanel() {
 
               <div>
                 <label className="block text-xs text-slate-300 mb-1">
-                  পয়েন্টের বিপরীতে রেট / শর্তের নোট
+                  পয়েন্টের বিপরীতে রেট / শর্তের নোট
                 </label>
                 <input
                   type="text"
                   value={campRateLabel}
                   onChange={(e) => setCampRateLabel(e.target.value)}
-                  placeholder="যেমন: ১০০ পয়েন্ট পূর্ণ হলে প্রতি পয়েন্টে $1 করে পাবে"
+                  placeholder="যেমন: ১০০ পয়েন্ট পূর্ণ হলে প্রতি পয়েন্টে $1 করে পাবে"
                   className="w-full rounded-xl bg-[#040c24] border border-blue-800/60 px-3.5 py-2 text-xs text-white"
                 />
               </div>
@@ -1113,7 +1237,7 @@ export default function RoseTraderAdminPanel() {
                   required
                   value={campDesc}
                   onChange={(e) => setCampDesc(e.target.value)}
-                  placeholder="ইউজার কীভাবে লিঙ্ক শেয়ার করবে এবং বন্ধুর Trading ID জমা দেবে..."
+                  placeholder="ইউজার কীভাবে লিঙ্ক শেয়ার করবে এবং বন্ধুর Trading ID জমা দেবে..."
                   className="w-full rounded-xl bg-[#040c24] border border-blue-800/60 px-3.5 py-2 text-xs text-white"
                 />
               </div>
@@ -1130,7 +1254,7 @@ export default function RoseTraderAdminPanel() {
             <div className="lg:col-span-7 space-y-3">
               {campaigns.length === 0 ? (
                 <div className="rounded-2xl bg-[#061336] border border-blue-800/50 p-8 text-center text-xs text-slate-400">
-                  এখনো কোনো ক্যাম্পেইন যুক্ত করা হয়নি।
+                  এখনো কোনো ক্যাম্পেইন যুক্ত করা হয়নি।
                 </div>
               ) : (
                 campaigns.map((c) => (
